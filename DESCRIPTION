@@ -30,7 +30,8 @@ Suggests:
     optimx (>= 2013.8.6),
     knitr,
     testthat,
-    tinytest
+    tinytest,
+    minqa
 VignetteBuilder: knitr
 BuildVignettes: yes
 License: GPL

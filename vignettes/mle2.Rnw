@@ -71,15 +71,14 @@ the \code{stats4} package.  The major differences between
 Other packages with similar functionality (extending
 GLMs in various ways) are
 \begin{itemize}
-\item on CRAN: \code{aods3} (overdispersed models such as beta-binomial);
-  \code{vgam} (a wide range of models);
-  \code{betareg} (beta regression);
-  \code{pscl} (zero-inflated, hurdle models);
-  \code{maxLik} (another general-purpose maximizer, with
+\item \code{aods3} (overdispersed models such as beta-binomial);
+\item \code{vgam} (a wide range of models);
+\item \code{betareg} (beta regression);
+\item \code{pscl} (zero-inflated, hurdle models);
+\item \code{maxLik} (another general-purpose maximizer, with
   a different selection of optimizers)
-\item In Jim Lindsey's code repository
-  (\url{http://popgen.unimaas.nl/~jlindsey/rcode.html}):
-  \code{gnlr} and \code{gnlr3}
+\item \code{gnlm} (generalized nonlinear regression models)
+\item \code{glmmTMB} (also a wide range of models)
 \end{itemize}
   
 \section{Example: \emph{Orobanche}/overdispersed binomial}

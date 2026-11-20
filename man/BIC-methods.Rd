@@ -29,6 +29,7 @@
 \alias{qAICc,ANY,mle2,logLik-method}
 \alias{logLik,mle2-method}
 \alias{anova,mle2-method}
+\alias{nobs,mle2-method}
 \title{Log likelihoods and model selection for mle2 objects}
 \description{
   Various functions for likelihood-based and information-theoretic
@@ -50,6 +51,8 @@
     %Bayesian (Schwarz) Information Criterion}
     \item{anova}{\code{signature(object="mle2")}: Likelihood Ratio Test
       comparision of different models}
+    \item{nobs}{return number of observations (dangerous, to be updated
+    in a future release)}
   }
 }
 \usage{
@@ -57,6 +60,7 @@
 \S4method{AICc}{ANY,mle2,logLik}(object,...,nobs,k=2)
 \S4method{qAIC}{ANY,mle2,logLik}(object,...,k=2)
 \S4method{qAICc}{ANY,mle2,logLik}(object,...,nobs,k=2)
+\S4method{nobs}{mle2}(object, ...)
 }
 \arguments{
   \item{object}{A \code{logLik} or \code{mle2} object}
@@ -76,7 +80,8 @@
 \value{
   A table of the BIC values, degrees of freedom,
   and possibly delta-BIC values relative to the
-  minimum-BIC model
+  minimum-BIC model; or (for \code{nobs}) the number
+  of observations
 }
 \note{This is implemented in an ugly way and could
   probably be improved!}

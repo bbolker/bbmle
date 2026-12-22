@@ -13,20 +13,24 @@ mle2.options(...)
 }
 \details{
   \describe{
-    \item{optim.method}{name of optimization method (see
-      \code{\link{optim}} for choices)}
+    \item{optim.method}{name of optimization method (default
+      \code{"BFGS"}, unlike \code{\link{optim}} which defaults to
+      \code{"Nelder-Mead"}; see \code{\link{optim}} for choices, or
+      \code{\link[optimx]{optimx}} when \code{optimizer = "optimx"})}
     \item{confint}{name of confidence interval method: choices
       are "spline", "uniroot", "hessian" corresponding
       to spline inversion, attempt to find best answer via uniroot,
-      information-matrix approximation}
+      information-matrix approximation (default \code{"spline"})}
     \item{optimizer}{optimization function to use by default
-(choices: "optim", "nlm", "nlminb", "constrOptim")}
+      (default \code{"optim"}; choices: \code{"optim"}, \code{"nlm"},
+      \code{"nlminb"}, \code{"constrOptim"}, \code{"optimx"},
+      \code{"optimize"}/\code{"optimise"}, \code{"user"})}
 }
 }
 \value{
   Values of queried parameters, or (invisibly) the full list of parameters
 }
 \seealso{
-  \code{\link{mle2-class}}
+  \code{\link{mle2}}, \code{\link{mle2-class}}
 }
 \keyword{models}

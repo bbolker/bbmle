@@ -30,12 +30,23 @@ calc_mle2_function(formula,parameters, links, start,
   \item{minuslogl}{Function to calculate negative log-likelihood,
   or a formula}
   \item{start}{Named list. Initial values for optimizer}
-  \item{method}{Optimization method to use. See \code{\link{optim}}.}
-  \item{optimizer}{Optimization function to use. Currently available
-    choices are "optim" (the default), "nlm", "nlminb", "constrOptim",
-    "optimx", and "optimize". If "optimx" is used, (1) the \code{optimx}
-    package must be explicitly loaded with \code{\link{load}} or
-    \code{\link{require}}(\emph{Warning:} Options other than the
+  \item{method}{Optimization method to use. Defaults to
+    \code{mle2.options("optim.method")} (which is \code{"BFGS"} by
+    default; note that \code{\link{optim}} itself defaults to
+    \code{"Nelder-Mead"}). Passed to \code{\link{optim}},
+    \code{\link{constrOptim}}, \code{\link[optimx]{optimx}} (where it
+    may be a character vector of methods), or \code{optimfun} (when
+    \code{optimizer = "user"}), and ignored by \code{\link{nlm}},
+    \code{\link{nlminb}}, and \code{\link{optimize}}.}
+  \item{optimizer}{Optimization function to use. Defaults to
+    \code{mle2.options("optimizer")} (\code{"optim"} by default).
+    Currently available choices are \code{"optim"}, \code{"nlm"},
+    \code{"nlminb"}, \code{"constrOptim"}, \code{"optimx"},
+    \code{"optimize"} (or \code{"optimise"}), and \code{"user"} (which
+    calls the user-supplied function \code{optimfun}). If
+    \code{"optimx"} is used, the \code{optimx} package must be
+    explicitly loaded with \code{\link{library}} or
+    \code{\link{require}}. (\emph{Warning:} Options other than the
     default may be poorly tested, use with caution.)
   }
   \item{fixed}{Named list.  Parameter values to keep fixed during
@@ -70,8 +81,17 @@ calc_mle2_function(formula,parameters, links, start,
     the \code{\link[numDeriv]{hessian}} function}
   \item{use.ginv}{Use generalized inverse (\code{\link[MASS]{ginv}}) to
     compute approximate variance-covariance}
-  \item{optimfun}{user-supplied optimization function. Must take exactly
-    the same arguments and return exactly the same structure as \code{\link{optim}}.}
+  \item{optimfun}{User-supplied optimization function, used when
+    \code{optimizer = "user"}. Called with arguments \code{par},
+    \code{fn}, \code{method}, \code{hessian = FALSE}, \code{gr},
+    \code{control}, \code{lower}, \code{upper}, and any additional
+    arguments passed via \code{\dots}; \code{optimfun} should accept
+    \code{\dots} to ignore unused arguments. It must return a list
+    containing at least \code{par} (parameter vector; names are
+    restored from \code{start} if missing), \code{value} (minimum
+    objective value), and \code{convergence} (integer code, \code{0}
+    for success; an optional \code{message} element is used in
+    convergence warnings).}
   \item{use.deriv}{(experimental, not yet implemented): construct symbolic
     derivatives based on formula?}
   \item{namedrop_args}{hack: drop names in sub-lists occurring in data?}
@@ -80,9 +100,11 @@ calc_mle2_function(formula,parameters, links, start,
    \code{parameters} -- this is reserved for internal use.
  }
 \details{
-  The \code{\link{optim}} optimizer is used to find the minimum of the
-  negative log-likelihood.  An approximate covariance matrix for the
-  parameters is obtained by inverting the Hessian matrix at the optimum.
+  By default, the \code{\link{optim}} optimizer (with
+  \code{method = "BFGS"}, as set by \code{\link{mle2.options}}) is used
+  to find the minimum of the negative log-likelihood.  An approximate
+  covariance matrix for the parameters is obtained by inverting the
+  Hessian matrix at the optimum.
 
   The \code{minuslogl} argument can also specify a formula,
   rather than an objective function, of the
@@ -128,7 +150,8 @@ calc_mle2_function(formula,parameters, links, start,
   If convergence fails, see the manual page of the
   relevant optimizer (\code{\link{optim}} by default,
   but possibly \code{\link{nlm}}, \code{\link{nlminb}},
-  \code{\link[optimx]{optimx}}, or \code{\link{constrOptim}}
+  \code{\link[optimx]{optimx}}, \code{\link{constrOptim}},
+  or the user-supplied \code{optimfun}
   if you have set the value of \code{optimizer})
   for the meanings of the error codes/messages.
 }
@@ -217,6 +240,17 @@ mle2(y~dpois(lambda=exp(lymax)/(1+x/exp(lhalf))),
    start=list(lymax=0,lhalf=0),
    data=d,
    parameters=list(lymax~1,lhalf~1))
+
+## custom optimization function via optimizer = "user"
+nlminb_wrap <- function(par, fn, lower = -Inf, upper = Inf,
+                        control = list(), ...) {
+  res <- nlminb(start = par, objective = fn,
+                lower = lower, upper = upper, control = control)
+  list(par = res$par, value = res$objective,
+       convergence = res$convergence, message = res$message)
+}
+(fit_user <- mle2(LL, optimizer = "user", optimfun = nlminb_wrap,
+                  lower = c(ymax = 1e-7, xhalf = 1e-7)))
 
 \dontrun{
 ## try bounded optimization with nlminb and constrOptim
